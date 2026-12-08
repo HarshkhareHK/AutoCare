@@ -14,8 +14,6 @@ interface NavbarAndTickerProps {
 }
 
 const NAV_LINKS = [
-  { label: "3D Anatomy", href: "#anatomy" },
-  { label: "Detailing", href: "#detailing" },
   { label: "Services", href: "#services" },
   { label: "Inspection", href: "#inspection" },
   { label: "Track Job", href: "/track/JC-2049" },
