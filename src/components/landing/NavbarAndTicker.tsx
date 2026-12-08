@@ -14,10 +14,12 @@ interface NavbarAndTickerProps {
 }
 
 const NAV_LINKS = [
+  { label: "3D Anatomy", href: "#anatomy" },
   { label: "Detailing", href: "#detailing" },
   { label: "Services", href: "#services" },
   { label: "Inspection", href: "#inspection" },
-  { label: "Reviews", href: "#reviews" },
+  { label: "Track Job", href: "/track/JC-2049" },
+  { label: "Workshop Portal", href: "/admin" },
 ];
 
 export default function NavbarAndTicker({
@@ -79,15 +81,25 @@ export default function NavbarAndTicker({
           </a>
 
           <nav className="hidden items-center gap-7 text-sm font-medium text-slate-600 dark:text-slate-300 lg:flex">
-            {NAV_LINKS.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="transition-colors hover:text-[#0099CC] dark:hover:text-[#00D2FF]"
-              >
-                {link.label}
-              </a>
-            ))}
+            {NAV_LINKS.map((link) =>
+              link.href.startsWith("/") ? (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="transition-colors hover:text-[#0099CC] dark:hover:text-[#00D2FF]"
+                >
+                  {link.label}
+                </Link>
+              ) : (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  className="transition-colors hover:text-[#0099CC] dark:hover:text-[#00D2FF]"
+                >
+                  {link.label}
+                </a>
+              )
+            )}
           </nav>
 
           <div className="flex items-center gap-2.5">
