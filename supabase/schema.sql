@@ -115,3 +115,4 @@ INSERT INTO services_catalog (id, name, category, description, base_price, estim
   ('clutch-transmission', 'Clutch & Transmission Service', 'Powertrain', 'Transmission fluid flush, clutch hydraulic bleed & mount check', 5499, 240, 40000),
   ('headlight-restoration', 'UV Headlight Restoration', 'Detailing', 'Multi-grit wet sanding, optical polish & UV clearcoat seal', 1799, 75, 25000)
 ON CONFLICT (id) DO NOTHING;
+

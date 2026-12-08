@@ -13,3 +13,4 @@ export async function GET(request: Request) {
   const jobCards = await listJobCards();
   return NextResponse.json({ jobCards });
 }
+
