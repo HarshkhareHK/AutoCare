@@ -3,16 +3,28 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --font-display: var(--font-space-grotesk), system-ui, sans-serif;
-  --font-sans: var(--font-jakarta), system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
 }
 
 :root {
-  --bg-obsidian: #090b0e;
-  --bg-obsidian-card: #11151c;
-  --accent-cyan: #00d2ff;
-  --accent-amber: #f59e0b;
+  --paper: #f6f5f1;
+  --panel: #ffffff;
+  --ink: #141619;
+  --muted: #5a6068;
+  --rule: #dcdad2;
+  --signal: #e14817;
+  --signal-hover: #c93d10;
+}
+
+.dark {
+  --paper: #121417;
+  --panel: #191c21;
+  --ink: #f3f2ee;
+  --muted: #9aa0a8;
+  --rule: #2a2e35;
+  --signal: #f05a28;
+  --signal-hover: #ff6e3d;
 }
 
 html {
@@ -20,27 +32,16 @@ html {
 }
 
 body {
-  background-color: #090b0e;
-  color: #f8fafc;
+  background-color: var(--paper);
+  color: var(--ink);
   font-family: var(--font-sans);
   overflow-x: hidden;
-}
-
-.font-display {
-  font-family: var(--font-display);
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .font-mono-num {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-}
-
-/* Subtle engineering grid background for dark sections */
-.bg-hud-grid {
-  background-image:
-    linear-gradient(to right, rgba(0, 210, 255, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 210, 255, 0.04) 1px, transparent 1px);
-  background-size: 40px 40px;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,203 +1,185 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { motion, useInView, useReducedMotion } from "framer-motion";
-import {
-  ArrowRight,
-  Wrench,
-  CheckCircle2,
-  ShieldCheck,
-  Star,
-  Cpu,
-} from "lucide-react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { motion, useReducedMotion } from "framer-motion";
+import { Search } from "lucide-react";
 
 interface HeroSectionProps {
   onOpenBooking: () => void;
 }
 
-interface TelemetryCounterProps {
-  target: number;
-  suffix?: string;
-  decimals?: number;
-  label: string;
-  sublabel: string;
-  icon: React.ReactNode;
-}
-
-function TelemetryCounter({
-  target,
-  suffix = "",
-  decimals = 0,
-  label,
-  sublabel,
-  icon,
-}: TelemetryCounterProps) {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-40px" });
-  const prefersReducedMotion = useReducedMotion();
-  const [display, setDisplay] = useState(prefersReducedMotion ? target : 0);
-
-  useEffect(() => {
-    if (!inView) return;
-    if (prefersReducedMotion) {
-      setDisplay(target);
-      return;
-    }
-
-    const duration = 1300;
-    const start = performance.now();
-    let rafId = 0;
-
-    const tick = (now: number) => {
-      const elapsed = Math.min((now - start) / duration, 1);
-      const eased = 1 - Math.pow(1 - elapsed, 3);
-      setDisplay(target * eased);
-      if (elapsed < 1) {
-        rafId = requestAnimationFrame(tick);
-      } else {
-        setDisplay(target);
-      }
-    };
-
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, [inView, target, prefersReducedMotion]);
-
-  const formatted =
-    decimals > 0
-      ? display.toFixed(decimals)
-      : Math.round(display).toLocaleString("en-IN");
-
-  return (
-    <div
-      ref={ref}
-      className="rounded-xl border border-slate-200 bg-white/90 p-5 shadow-xs backdrop-blur-md transition hover:border-[#00D2FF]/50 dark:border-white/10 dark:bg-[#11151C]/80"
-    >
-      <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
-        <span>{label}</span>
-        <span className="text-[#0099CC] dark:text-[#00D2FF]">{icon}</span>
-      </div>
-      <div className="font-mono-num mt-2 text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
-        {formatted}
-        <span className="text-[#0099CC] dark:text-[#00D2FF]">{suffix}</span>
-      </div>
-      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{sublabel}</p>
-    </div>
-  );
+interface SlotSummary {
+  time: string;
+  availableCount: number;
+  totalBays: number;
+  isFull: boolean;
 }
 
 export default function HeroSection({ onOpenBooking }: HeroSectionProps) {
+  const router = useRouter();
   const prefersReducedMotion = useReducedMotion();
+  const [lookupQuery, setLookupQuery] = useState("");
+  const [todaySlots, setTodaySlots] = useState<SlotSummary[]>([]);
+
+  useEffect(() => {
+    const today = new Date().toISOString().split("T")[0];
+    fetch(`/api/slots?date=${today}`)
+      .then((r) => r.json())
+      .then((data) => {
+        if (Array.isArray(data.slots)) {
+          setTodaySlots(data.slots.slice(0, 4));
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleTrack = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!lookupQuery.trim()) return;
+    router.push(`/track/${encodeURIComponent(lookupQuery.trim().toUpperCase())}`);
+  };
 
   return (
-    <section className="bg-hud-grid relative overflow-hidden bg-[#F8FAFC] pt-14 pb-20 text-slate-900 transition-colors dark:bg-[#090B0E] dark:text-white sm:pt-20 sm:pb-28">
-      {/* Ambient radial studio lighting */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-40 left-1/2 h-[520px] w-[780px] -translate-x-1/2 rounded-full bg-[#00D2FF]/10 blur-[120px]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute right-0 bottom-0 h-72 w-72 rounded-full bg-[#F59E0B]/10 blur-[110px]"
-      />
+    <section className="border-b border-[var(--rule)] bg-[var(--paper)] py-14 sm:py-20">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:items-start lg:gap-12">
+        {/* Left Editorial Column (7 cols) */}
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35 }}
+          className="lg:col-span-7"
+        >
+          <h1 className="max-w-2xl text-4xl leading-[1.08] font-bold tracking-tight text-[var(--ink)] sm:text-5xl">
+            Factory-spec car service, done in our own six-bay workshop.
+          </h1>
 
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="max-w-3xl">
-          <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45 }}
-            className="inline-flex items-center gap-2 rounded-full border border-[#0099CC]/30 bg-[#00D2FF]/10 px-3.5 py-1 text-xs font-medium text-[#0088B8] dark:border-[#00D2FF]/30 dark:text-[#00D2FF]"
-          >
-            <Cpu className="h-3.5 w-3.5" />
-            <span>OEM-Grade OBD-II Diagnostics &amp; Single-Bay Precision</span>
-          </motion.div>
+          <p className="mt-5 max-w-xl text-base leading-relaxed text-[var(--muted)] sm:text-lg">
+            We inspect your car across 50 checkpoints, send photos of any worn
+            parts, and lock the final rupee total before turning a wrench.
+          </p>
 
-          <motion.h1
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.06 }}
-            className="font-display mt-6 text-4xl leading-[1.08] font-bold tracking-tight text-slate-900 dark:text-white sm:text-6xl"
-          >
-            Dealer-Level Engineering.{" "}
-            <span className="bg-gradient-to-r from-[#0099CC] via-[#00D2FF] to-slate-900 bg-clip-text text-transparent dark:from-[#00D2FF] dark:via-cyan-200 dark:to-white">
-              Zero Dealership Markup.
-            </span>
-          </motion.h1>
-
-          <motion.p
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.14 }}
-            className="mt-5 max-w-2xl text-base leading-relaxed text-slate-600 dark:text-slate-300 sm:text-lg"
-          >
-            At{" "}
-            <strong className="text-slate-900 dark:text-white">
-              AUTOCare
-            </strong>
-            , certified master technicians pair factory-spec torque tooling with
-            photo-verified 50-point inspections and itemized upfront estimates.
-          </motion.p>
-
-          <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.22 }}
-            className="mt-8 flex flex-wrap items-center gap-4"
-          >
+          <div className="mt-8 flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={onOpenBooking}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#00D2FF] px-6 py-3.5 text-sm font-bold text-[#090B0E] shadow-[0_0_28px_rgba(0,210,255,0.4)] transition hover:bg-[#33DCFF]"
+              className="rounded-md bg-[var(--signal)] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--signal-hover)]"
             >
-              <span>Book a Service</span>
-              <ArrowRight className="h-4 w-4" />
+              Book a bay
             </button>
 
             <a
               href="#services"
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3.5 text-sm font-semibold text-slate-800 shadow-xs backdrop-blur-md transition hover:border-[#0099CC]/50 hover:bg-slate-50 dark:border-white/15 dark:bg-white/5 dark:text-white dark:hover:border-[#00D2FF]/50 dark:hover:bg-white/10"
+              className="rounded-md border border-[var(--rule)] bg-[var(--panel)] px-5 py-3 text-sm font-semibold text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
             >
-              <Wrench className="h-4 w-4 text-[#0099CC] dark:text-[#00D2FF]" />
-              <span>Explore Service Packages</span>
+              See service pricing
             </a>
-          </motion.div>
-        </div>
+          </div>
 
-        {/* Scroll-Triggered Telemetry Odometer Counters */}
-        <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <TelemetryCounter
-            target={14500}
-            suffix="+"
-            label="Vehicles Serviced"
-            sublabel="Across Petrol, Diesel & EV platforms"
-            icon={<CheckCircle2 className="h-4 w-4" />}
-          />
-          <TelemetryCounter
-            target={50}
-            suffix="-Pt"
-            label="Digital Inspection"
-            sublabel="Photo & video proof before approval"
-            icon={<Cpu className="h-4 w-4" />}
-          />
-          <TelemetryCounter
-            target={12}
-            suffix=" Mo"
-            label="Parts & Labor Warranty"
-            sublabel="Or 15,000 km OEM guarantee"
-            icon={<ShieldCheck className="h-4 w-4" />}
-          />
-          <TelemetryCounter
-            target={4.9}
-            decimals={1}
-            suffix="★"
-            label="Verified Rating"
-            sublabel="2,100+ audited service reviews"
-            icon={<Star className="h-4 w-4 fill-[#F59E0B] text-[#F59E0B]" />}
-          />
+          {/* Grounded workshop commitments */}
+          <dl className="mt-12 grid max-w-xl grid-cols-3 gap-6 border-t border-[var(--rule)] pt-6 text-sm">
+            <div>
+              <dt className="text-xs text-[var(--muted)]">Inspection</dt>
+              <dd className="font-mono-num mt-1 font-semibold text-[var(--ink)]">
+                50-point photo check
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs text-[var(--muted)]">Warranty</dt>
+              <dd className="font-mono-num mt-1 font-semibold text-[var(--ink)]">
+                12 mo / 15,000 km
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs text-[var(--muted)]">Pickup</dt>
+              <dd className="font-mono-num mt-1 font-semibold text-[var(--ink)]">
+                Free within 10 km
+              </dd>
+            </div>
+          </dl>
+        </motion.div>
+
+        {/* Right Workshop Bay Sheet (5 cols) */}
+        <div className="rounded-lg border border-[var(--rule)] bg-[var(--panel)] p-6 lg:col-span-5">
+          <div className="flex items-center justify-between border-b border-[var(--rule)] pb-3.5">
+            <h2 className="text-sm font-semibold text-[var(--ink)]">
+              Today&apos;s bay availability
+            </h2>
+            <span className="font-mono-num inline-flex items-center gap-1.5 text-xs text-[var(--muted)]">
+              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+              6 bays active
+            </span>
+          </div>
+
+          <div className="divide-y divide-[var(--rule)]">
+            {(todaySlots.length > 0
+              ? todaySlots
+              : [
+                  { time: "09:00 AM", availableCount: 5, totalBays: 6, isFull: false },
+                  { time: "10:30 AM", availableCount: 4, totalBays: 6, isFull: false },
+                  { time: "12:00 PM", availableCount: 6, totalBays: 6, isFull: false },
+                  { time: "02:00 PM", availableCount: 5, totalBays: 6, isFull: false },
+                ]
+            ).map((slot) => (
+              <div
+                key={slot.time}
+                className="flex items-center justify-between py-3 text-sm"
+              >
+                <span className="font-mono-num font-medium text-[var(--ink)]">
+                  {slot.time}
+                </span>
+                <div className="flex items-center gap-3">
+                  <span className="font-mono-num text-xs text-[var(--muted)]">
+                    {slot.isFull
+                      ? "Full"
+                      : `${slot.availableCount} of ${slot.totalBays} bays open`}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={slot.isFull}
+                    onClick={onOpenBooking}
+                    className="rounded border border-[var(--rule)] px-2.5 py-1 text-xs font-medium text-[var(--ink)] transition-colors hover:border-[var(--signal)] hover:text-[var(--signal)] disabled:opacity-40"
+                  >
+                    Reserve
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Live Job Tracker Lookup */}
+          <form
+            onSubmit={handleTrack}
+            className="mt-5 border-t border-[var(--rule)] pt-4"
+          >
+            <label
+              htmlFor="hero-job-lookup"
+              className="block text-xs font-medium text-[var(--muted)]"
+            >
+              Already have a car in the shop? Check live bay status
+            </label>
+            <div className="mt-2 flex gap-2">
+              <div className="relative flex-1">
+                <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[var(--muted)]" />
+                <input
+                  id="hero-job-lookup"
+                  type="text"
+                  value={lookupQuery}
+                  onChange={(e) => setLookupQuery(e.target.value)}
+                  placeholder="KA03MW4092 or JC-2049"
+                  className="font-mono-num w-full rounded-md border border-[var(--rule)] bg-[var(--paper)] py-2 pr-3 pl-8 text-xs text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--ink)] focus:outline-none"
+                />
+              </div>
+              <button
+                type="submit"
+                className="rounded-md border border-[var(--ink)] bg-[var(--ink)] px-3.5 py-2 text-xs font-semibold text-[var(--paper)] transition-opacity hover:opacity-90"
+              >
+                Track
+              </button>
+            </div>
+          </form>
         </div>
       </div>
     </section>
   );
 }
-

@@ -1,17 +1,7 @@
 import type { Metadata } from "next";
-import {
-  Space_Grotesk,
-  Plus_Jakarta_Sans,
-  JetBrains_Mono,
-} from "next/font/google";
+import { Plus_Jakarta_Sans, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import ChatbotWidget from "@/components/chatbot/ChatbotWidget";
-
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-space-grotesk",
-  weight: ["500", "600", "700"],
-});
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -19,16 +9,16 @@ const plusJakarta = Plus_Jakarta_Sans({
   weight: ["400", "500", "600", "700"],
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const ibmPlexMono = IBM_Plex_Mono({
   subsets: ["latin"],
-  variable: "--font-jetbrains-mono",
-  weight: ["400", "500", "600", "700"],
+  variable: "--font-plex-mono",
+  weight: ["400", "500", "600"],
 });
 
 export const metadata: Metadata = {
-  title: "AUTOCare — Precision Car Service & Diagnostics Centre",
+  title: "AUTOCare — Independent Car Service & Diagnostics Workshop",
   description:
-    "Single-vendor car service centre with OEM-grade diagnostics, 3D vehicle anatomy inspection, transparent itemized estimates, and certified technicians.",
+    "Single-vendor six-bay car service centre offering transparent itemized estimates, digital 50-point inspections, and direct bay booking.",
 };
 
 export default function RootLayout({
@@ -40,9 +30,9 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`dark ${spaceGrotesk.variable} ${plusJakarta.variable} ${jetbrainsMono.variable}`}
+      className={`${plusJakarta.variable} ${ibmPlexMono.variable}`}
     >
-      <body className="min-h-screen antialiased selection:bg-[#00D2FF]/30 selection:text-white">
+      <body className="min-h-screen antialiased selection:bg-[#E14817]/20 selection:text-current">
         {children}
         <ChatbotWidget />
       </body>

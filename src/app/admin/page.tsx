@@ -3,19 +3,13 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  Wrench,
   LayoutGrid,
   List,
-  Users,
-  BarChart3,
   Plus,
   X,
   ExternalLink,
-  Bell,
   Search,
   CheckCircle2,
-  ArrowLeft,
-  Shield,
   MessageCircle,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -54,12 +48,13 @@ export default function AdminPortalPage() {
   const [selectedPassportVehicle, setSelectedPassportVehicle] =
     useState<Vehicle | null>(null);
 
-  // New line item form state inside Job Detail modal
   const [newItemTitle, setNewItemTitle] = useState("");
   const [newItemPrice, setNewItemPrice] = useState("");
   const [newItemType, setNewItemType] = useState<"part" | "labor">("part");
   const [newCheckLabel, setNewCheckLabel] = useState("");
-  const [newCheckStatus, setNewCheckStatus] = useState<"green" | "amber" | "red">("amber");
+  const [newCheckStatus, setNewCheckStatus] = useState<
+    "green" | "amber" | "red"
+  >("amber");
   const [newCheckNote, setNewCheckNote] = useState("");
 
   const fetchData = async () => {
@@ -77,7 +72,6 @@ export default function AdminPortalPage() {
   useEffect(() => {
     fetchData();
 
-    // Supabase Realtime subscription for live workshop floor updates
     try {
       const supabase = createClient();
       const channel = supabase
@@ -166,71 +160,62 @@ export default function AdminPortalPage() {
   });
 
   return (
-    <div className="min-h-screen bg-[#090B0E] text-white">
-      {/* Top Admin Header */}
-      <header className="border-b border-white/10 bg-[#11151C]/90 px-4 py-3.5 backdrop-blur-xl sm:px-6">
+    <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)]">
+      {/* Workshop Portal Header */}
+      <header className="sticky top-0 z-40 border-b border-[var(--rule)] bg-[var(--panel)] px-4 py-3 sm:px-6">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <Link href="/" className="flex items-center gap-2">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#00D2FF]/30 bg-[#00D2FF]/10 text-[#00D2FF]">
-                <Wrench className="h-4 w-4" />
-              </div>
-              <div>
-                <span className="font-display text-lg font-bold">
-                  AUTO<span className="text-[#00D2FF]">Care</span>
-                </span>
-                <span className="block text-[10px] uppercase tracking-[0.2em] text-slate-400">
-                  Workshop Portal
-                </span>
-              </div>
+          <div className="flex items-center gap-6">
+            <Link href="/" className="flex items-baseline gap-2">
+              <span className="text-lg font-bold tracking-tight">AUTOCare</span>
+              <span className="text-xs text-[var(--muted)]">
+                Workshop portal
+              </span>
             </Link>
 
-            <div className="hidden items-center gap-1 rounded-xl border border-white/10 bg-[#090B0E] p-1 sm:flex">
+            <nav className="hidden items-center gap-1 rounded-md border border-[var(--rule)] bg-[var(--paper)] p-1 sm:flex">
               <button
                 type="button"
                 onClick={() => setActiveTab("kanban")}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                className={`rounded px-3 py-1.5 text-xs font-semibold transition-colors ${
                   activeTab === "kanban"
-                    ? "bg-[#00D2FF] text-[#090B0E]"
-                    : "text-slate-300 hover:text-white"
+                    ? "bg-[var(--ink)] text-[var(--paper)]"
+                    : "text-[var(--muted)] hover:text-[var(--ink)]"
                 }`}
               >
-                Job Cards
+                Job board
               </button>
               {role !== "technician" && (
                 <>
                   <button
                     type="button"
                     onClick={() => setActiveTab("crm")}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                    className={`rounded px-3 py-1.5 text-xs font-semibold transition-colors ${
                       activeTab === "crm"
-                        ? "bg-[#00D2FF] text-[#090B0E]"
-                        : "text-slate-300 hover:text-white"
+                        ? "bg-[var(--ink)] text-[var(--paper)]"
+                        : "text-[var(--muted)] hover:text-[var(--ink)]"
                     }`}
                   >
-                    CRM &amp; Garage
+                    Customer garage
                   </button>
                   <button
                     type="button"
                     onClick={() => setActiveTab("reminders")}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                    className={`rounded px-3 py-1.5 text-xs font-semibold transition-colors ${
                       activeTab === "reminders"
-                        ? "bg-[#00D2FF] text-[#090B0E]"
-                        : "text-slate-300 hover:text-white"
+                        ? "bg-[var(--ink)] text-[var(--paper)]"
+                        : "text-[var(--muted)] hover:text-[var(--ink)]"
                     }`}
                   >
-                    Reminders ({crmData?.dueReminders.length ?? 0})
+                    Service reminders ({crmData?.dueReminders.length ?? 0})
                   </button>
                 </>
               )}
-            </div>
+            </nav>
           </div>
 
-          {/* Demo RBAC Role Switcher */}
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-[#090B0E] px-2.5 py-1.5 text-xs">
-              <Shield className="h-3.5 w-3.5 text-[#00D2FF]" />
-              <span className="text-slate-400">Role:</span>
+          <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-1.5 rounded-md border border-[var(--rule)] bg-[var(--paper)] px-2.5 py-1.5 text-xs">
+              <span className="text-[var(--muted)]">View as</span>
               <select
                 value={role}
                 onChange={(e) => {
@@ -238,66 +223,61 @@ export default function AdminPortalPage() {
                   setRole(nextRole);
                   if (nextRole === "technician") setActiveTab("kanban");
                 }}
-                className="bg-transparent font-semibold text-white outline-none"
+                className="bg-transparent font-semibold text-[var(--ink)] outline-none"
               >
-                <option value="owner" className="bg-[#11151C]">
-                  Workshop Owner
-                </option>
-                <option value="advisor" className="bg-[#11151C]">
-                  Service Advisor
-                </option>
-                <option value="technician" className="bg-[#11151C]">
-                  Technician / Mechanic
-                </option>
+                <option value="owner">Workshop Owner</option>
+                <option value="advisor">Service Advisor</option>
+                <option value="technician">Technician</option>
               </select>
             </div>
 
             <Link
               href="/"
-              className="inline-flex items-center gap-1 rounded-xl border border-white/15 px-3 py-2 text-xs font-semibold text-slate-300 hover:bg-white/5"
+              className="rounded-md border border-[var(--rule)] bg-[var(--panel)] px-3 py-1.5 text-xs font-semibold text-[var(--ink)] hover:border-[var(--ink)]"
             >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              Website
+              Public site
             </Link>
           </div>
         </div>
       </header>
 
       <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
-        {/* Owner Analytics KPIs */}
+        {/* Owner Summary Ledger (Hairline-ruled strip) */}
         {role === "owner" && crmData && (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            <div className="rounded-xl border border-white/10 bg-[#11151C] p-4">
-              <div className="text-xs text-slate-400">Vehicles in Bay</div>
-              <div className="font-mono-num mt-1 text-2xl font-bold text-[#00D2FF]">
+          <dl className="grid divide-y divide-[var(--rule)] rounded-lg border border-[var(--rule)] bg-[var(--panel)] sm:grid-cols-5 sm:divide-x sm:divide-y-0">
+            <div className="p-4">
+              <dt className="text-xs text-[var(--muted)]">Vehicles in bay</dt>
+              <dd className="font-mono-num mt-1 text-2xl font-bold">
                 {crmData.kpis.vehiclesInBay}
-              </div>
+              </dd>
             </div>
-            <div className="rounded-xl border border-white/10 bg-[#11151C] p-4">
-              <div className="text-xs text-slate-400">Pending Approvals</div>
-              <div className="font-mono-num mt-1 text-2xl font-bold text-[#F59E0B]">
+            <div className="p-4">
+              <dt className="text-xs text-[var(--muted)]">
+                Pending approvals
+              </dt>
+              <dd className="font-mono-num mt-1 text-2xl font-bold text-[var(--signal)]">
                 {crmData.kpis.pendingApprovals}
-              </div>
+              </dd>
             </div>
-            <div className="rounded-xl border border-white/10 bg-[#11151C] p-4">
-              <div className="text-xs text-slate-400">Daily Revenue</div>
-              <div className="font-mono-num mt-1 text-2xl font-bold text-emerald-400">
+            <div className="p-4">
+              <dt className="text-xs text-[var(--muted)]">Daily revenue</dt>
+              <dd className="font-mono-num mt-1 text-2xl font-bold">
                 ₹{crmData.kpis.dailyRevenue.toLocaleString("en-IN")}
-              </div>
+              </dd>
             </div>
-            <div className="rounded-xl border border-white/10 bg-[#11151C] p-4">
-              <div className="text-xs text-slate-400">Avg Turnaround</div>
-              <div className="font-mono-num mt-1 text-2xl font-bold">
+            <div className="p-4">
+              <dt className="text-xs text-[var(--muted)]">Avg turnaround</dt>
+              <dd className="font-mono-num mt-1 text-2xl font-bold">
                 {crmData.kpis.avgTurnaroundHours} hrs
-              </div>
+              </dd>
             </div>
-            <div className="rounded-xl border border-white/10 bg-[#11151C] p-4">
-              <div className="text-xs text-slate-400">Repeat Customer Rate</div>
-              <div className="font-mono-num mt-1 text-2xl font-bold">
+            <div className="p-4">
+              <dt className="text-xs text-[var(--muted)]">Repeat rate</dt>
+              <dd className="font-mono-num mt-1 text-2xl font-bold">
                 {crmData.kpis.repeatRate}%
-              </div>
+              </dd>
             </div>
-          </div>
+          </dl>
         )}
 
         {/* TAB 1: DIGITAL JOB CARD KANBAN / LIST */}
@@ -305,32 +285,31 @@ export default function AdminPortalPage() {
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h1 className="font-display text-2xl font-bold">
-                  Workshop Floor Job Cards
-                </h1>
-                <p className="text-xs text-slate-400">
-                  Click any job card to inspect, add parts/labor, or advance stage.
+                <h1 className="text-xl font-bold">Workshop floor job cards</h1>
+                <p className="text-xs text-[var(--muted)]">
+                  Select a job card to update its stage, record inspection
+                  notes, or add estimate items.
                 </p>
               </div>
-              <div className="flex items-center gap-1 rounded-xl border border-white/10 bg-[#11151C] p-1">
+              <div className="flex items-center gap-1 rounded-md border border-[var(--rule)] bg-[var(--panel)] p-1">
                 <button
                   type="button"
                   onClick={() => setViewMode("board")}
-                  className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold ${
+                  className={`inline-flex items-center gap-1.5 rounded px-3 py-1 text-xs font-semibold ${
                     viewMode === "board"
-                      ? "bg-[#00D2FF] text-[#090B0E]"
-                      : "text-slate-400"
+                      ? "bg-[var(--ink)] text-[var(--paper)]"
+                      : "text-[var(--muted)]"
                   }`}
                 >
-                  <LayoutGrid className="h-3.5 w-3.5" /> Kanban
+                  <LayoutGrid className="h-3.5 w-3.5" /> Board
                 </button>
                 <button
                   type="button"
                   onClick={() => setViewMode("list")}
-                  className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold ${
+                  className={`inline-flex items-center gap-1.5 rounded px-3 py-1 text-xs font-semibold ${
                     viewMode === "list"
-                      ? "bg-[#00D2FF] text-[#090B0E]"
-                      : "text-slate-400"
+                      ? "bg-[var(--ink)] text-[var(--paper)]"
+                      : "text-[var(--muted)]"
                   }`}
                 >
                   <List className="h-3.5 w-3.5" /> List
@@ -339,19 +318,19 @@ export default function AdminPortalPage() {
             </div>
 
             {viewMode === "board" ? (
-              <div className="flex gap-4 overflow-x-auto pb-4">
+              <div className="flex gap-3 overflow-x-auto pb-4">
                 {JOB_STAGES.map((stage) => {
                   const cards = jobCards.filter((j) => j.stage === stage);
                   return (
                     <div
                       key={stage}
-                      className="w-72 shrink-0 rounded-2xl border border-white/10 bg-[#11151C]/80 p-3.5"
+                      className="w-72 shrink-0 rounded-lg border border-[var(--rule)] bg-[var(--panel)] p-3"
                     >
-                      <div className="mb-3 flex items-center justify-between">
-                        <span className="text-xs font-bold text-slate-200">
+                      <div className="mb-3 flex items-center justify-between border-b border-[var(--rule)] pb-2">
+                        <span className="text-xs font-semibold text-[var(--ink)]">
                           {stage}
                         </span>
-                        <span className="font-mono-num rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold text-[#00D2FF]">
+                        <span className="font-mono-num text-xs font-bold text-[var(--muted)]">
                           {cards.length}
                         </span>
                       </div>
@@ -361,28 +340,28 @@ export default function AdminPortalPage() {
                             key={card.id}
                             type="button"
                             onClick={() => setSelectedJob(card)}
-                            className="w-full rounded-xl border border-white/10 bg-[#090B0E] p-3 text-left transition hover:border-[#00D2FF]/50"
+                            className="w-full rounded-md border border-[var(--rule)] bg-[var(--paper)] p-3 text-left transition-colors hover:border-[var(--ink)]"
                           >
                             <div className="flex items-center justify-between text-[11px]">
-                              <span className="font-mono-num font-bold text-[#00D2FF]">
+                              <span className="font-mono-num font-bold text-[var(--signal)]">
                                 {card.job_number}
                               </span>
-                              <span className="font-mono-num text-slate-400">
+                              <span className="font-mono-num text-[var(--muted)]">
                                 Bay {card.bay_number ?? "-"}
                               </span>
                             </div>
-                            <div className="mt-1 text-sm font-semibold text-white">
+                            <div className="mt-1 text-sm font-semibold">
                               {card.vehicle?.make} {card.vehicle?.model}
                             </div>
-                            <div className="font-mono-num text-[11px] text-slate-400">
-                              {card.vehicle?.reg_number} •{" "}
+                            <div className="font-mono-num text-[11px] text-[var(--muted)]">
+                              {card.vehicle?.reg_number} /{" "}
                               {card.customer?.full_name}
                             </div>
-                            <div className="mt-2.5 flex items-center justify-between border-t border-white/10 pt-2 text-[11px]">
-                              <span className="text-slate-400">
+                            <div className="mt-2.5 flex items-center justify-between border-t border-[var(--rule)] pt-2 text-[11px]">
+                              <span className="text-[var(--muted)]">
                                 {card.assigned_technician ?? "Unassigned"}
                               </span>
-                              <span className="font-mono-num font-bold text-white">
+                              <span className="font-mono-num font-bold">
                                 ₹{card.total_amount.toLocaleString("en-IN")}
                               </span>
                             </div>
@@ -394,26 +373,26 @@ export default function AdminPortalPage() {
                 })}
               </div>
             ) : (
-              <div className="overflow-x-auto rounded-2xl border border-white/10 bg-[#11151C]">
+              <div className="overflow-x-auto rounded-lg border border-[var(--rule)] bg-[var(--panel)]">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-white/10 text-slate-400">
+                  <thead className="border-b border-[var(--rule)] text-[var(--muted)]">
                     <tr>
-                      <th className="p-3.5">Job #</th>
-                      <th className="p-3.5">Vehicle</th>
-                      <th className="p-3.5">Customer</th>
-                      <th className="p-3.5">Stage</th>
-                      <th className="p-3.5">Bay</th>
-                      <th className="p-3.5">Total</th>
+                      <th className="p-3.5 font-medium">Job</th>
+                      <th className="p-3.5 font-medium">Vehicle</th>
+                      <th className="p-3.5 font-medium">Customer</th>
+                      <th className="p-3.5 font-medium">Stage</th>
+                      <th className="p-3.5 font-medium">Bay</th>
+                      <th className="p-3.5 font-medium">Total</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/10">
+                  <tbody className="divide-y divide-[var(--rule)]">
                     {jobCards.map((card) => (
                       <tr
                         key={card.id}
                         onClick={() => setSelectedJob(card)}
-                        className="cursor-pointer hover:bg-white/5"
+                        className="cursor-pointer hover:bg-[var(--paper)]"
                       >
-                        <td className="font-mono-num p-3.5 font-bold text-[#00D2FF]">
+                        <td className="font-mono-num p-3.5 font-bold text-[var(--signal)]">
                           {card.job_number}
                         </td>
                         <td className="p-3.5">
@@ -441,20 +420,15 @@ export default function AdminPortalPage() {
         {activeTab === "crm" && crmData && (
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <Users className="h-5 w-5 text-[#00D2FF]" />
-                <h1 className="font-display text-2xl font-bold">
-                  CRM &amp; Vehicle Garage
-                </h1>
-              </div>
+              <h1 className="text-xl font-bold">Customer garage</h1>
               <div className="relative w-full sm:w-80">
-                <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--muted)]" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search name, phone, or reg no..."
-                  className="w-full rounded-xl border border-white/15 bg-[#11151C] py-2 pr-3 pl-9 text-sm text-white"
+                  placeholder="Search name, phone, or reg number..."
+                  className="w-full rounded-md border border-[var(--rule)] bg-[var(--panel)] py-2 pr-3 pl-9 text-sm"
                 />
               </div>
             </div>
@@ -475,48 +449,46 @@ export default function AdminPortalPage() {
                 return (
                   <div
                     key={cust.id}
-                    className="rounded-2xl border border-white/10 bg-[#11151C] p-5"
+                    className="rounded-lg border border-[var(--rule)] bg-[var(--panel)] p-5"
                   >
-                    <div className="flex items-start justify-between">
+                    <div className="flex items-start justify-between border-b border-[var(--rule)] pb-3">
                       <div>
-                        <h3 className="font-display text-lg font-bold">
-                          {cust.full_name}
-                        </h3>
-                        <p className="font-mono-num text-xs text-slate-400">
-                          {cust.phone} • {cust.email}
+                        <h3 className="text-base font-bold">{cust.full_name}</h3>
+                        <p className="font-mono-num text-xs text-[var(--muted)]">
+                          {cust.phone}
                         </p>
                       </div>
                       <div className="text-right">
-                        <div className="text-[10px] uppercase text-slate-400">
-                          Lifetime Spend
+                        <div className="text-[11px] text-[var(--muted)]">
+                          Lifetime spend
                         </div>
-                        <div className="font-mono-num text-sm font-bold text-emerald-400">
+                        <div className="font-mono-num text-sm font-bold">
                           ₹{lifetimeSpend.toLocaleString("en-IN")}
                         </div>
                       </div>
                     </div>
 
-                    <div className="mt-4 space-y-2">
+                    <div className="mt-3 space-y-2">
                       {custVehicles.map((v) => (
                         <div
                           key={v.id}
-                          className="flex items-center justify-between rounded-xl border border-white/10 bg-[#090B0E] p-3 text-xs"
+                          className="flex items-center justify-between rounded-md border border-[var(--rule)] bg-[var(--paper)] p-3 text-xs"
                         >
                           <div>
-                            <span className="font-semibold text-white">
+                            <span className="font-semibold">
                               {v.year} {v.make} {v.model}
                             </span>
-                            <div className="font-mono-num text-[11px] text-slate-400">
-                              {v.reg_number} • {v.fuel_type} •{" "}
+                            <div className="font-mono-num text-[11px] text-[var(--muted)]">
+                              {v.reg_number} / {v.fuel_type} /{" "}
                               {v.last_odometer.toLocaleString("en-IN")} km
                             </div>
                           </div>
                           <button
                             type="button"
                             onClick={() => setSelectedPassportVehicle(v)}
-                            className="rounded-lg bg-[#00D2FF]/15 px-3 py-1.5 font-semibold text-[#00D2FF] hover:bg-[#00D2FF]/25"
+                            className="rounded border border-[var(--rule)] bg-[var(--panel)] px-2.5 py-1 font-semibold hover:border-[var(--ink)]"
                           >
-                            Service Passport
+                            Service passport
                           </button>
                         </div>
                       ))}
@@ -528,35 +500,30 @@ export default function AdminPortalPage() {
           </div>
         )}
 
-        {/* TAB 3: RETENTION & REMINDERS ENGINE */}
+        {/* TAB 3: RETENTION & REMINDERS */}
         {activeTab === "reminders" && crmData && (
           <div className="space-y-4">
-            <div className="flex items-center gap-2">
-              <Bell className="h-5 w-5 text-[#F59E0B]" />
-              <h1 className="font-display text-2xl font-bold">
-                Periodic Service Due Reminders
-              </h1>
-            </div>
+            <h1 className="text-xl font-bold">Service due reminders</h1>
             <div className="grid gap-4 md:grid-cols-2">
               {crmData.dueReminders.map(({ vehicle, customer }) => {
                 const msg = encodeURIComponent(
-                  `Hi ${customer?.full_name ?? "there"}, your ${vehicle.make} ${vehicle.model} (${vehicle.reg_number}) is due for its periodic service at AUTOCare. Book your preferred bay slot at http://localhost:3000!`
+                  `Hi ${customer?.full_name ?? "there"}, your ${vehicle.make} ${vehicle.model} (${vehicle.reg_number}) is due for periodic service at AUTOCare.`
                 );
                 return (
                   <div
                     key={vehicle.id}
-                    className="flex flex-col justify-between rounded-2xl border border-amber-500/30 bg-[#11151C] p-5"
+                    className="flex flex-col justify-between rounded-lg border border-[var(--rule)] bg-[var(--panel)] p-5"
                   >
                     <div>
-                      <span className="font-mono-num rounded bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-[#F59E0B]">
+                      <span className="font-mono-num text-xs font-semibold text-[var(--signal)]">
                         Due since {vehicle.next_service_due_date}
                       </span>
-                      <h3 className="font-display mt-2 text-lg font-bold">
+                      <h3 className="mt-1 text-base font-bold">
                         {vehicle.make} {vehicle.model} ({vehicle.reg_number})
                       </h3>
-                      <p className="mt-1 text-xs text-slate-400">
-                        Owner: {customer?.full_name} • {customer?.phone} • Last
-                        Odo: {vehicle.last_odometer.toLocaleString("en-IN")} km
+                      <p className="mt-1 text-xs text-[var(--muted)]">
+                        {customer?.full_name} / {customer?.phone} /{" "}
+                        {vehicle.last_odometer.toLocaleString("en-IN")} km
                       </p>
                     </div>
 
@@ -564,10 +531,10 @@ export default function AdminPortalPage() {
                       href={`https://wa.me/?text=${msg}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500/15 py-2.5 text-xs font-bold text-emerald-300 hover:bg-emerald-500/25"
+                      className="mt-4 inline-flex items-center justify-center gap-2 rounded-md border border-[var(--rule)] bg-[var(--paper)] py-2 text-xs font-semibold hover:border-[var(--ink)]"
                     >
-                      <MessageCircle className="h-4 w-4" />
-                      Send WhatsApp Service Reminder
+                      <MessageCircle className="h-3.5 w-3.5" />
+                      Send WhatsApp reminder
                     </a>
                   </div>
                 );
@@ -579,14 +546,14 @@ export default function AdminPortalPage() {
 
       {/* JOB CARD DETAIL MODAL */}
       {selectedJob && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
-          <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-white/15 bg-[#11151C] p-6 text-white shadow-2xl">
-            <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
+          <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-lg border border-[var(--rule)] bg-[var(--panel)] p-6 text-[var(--ink)] shadow-2xl">
+            <div className="flex items-start justify-between gap-4 border-b border-[var(--rule)] pb-4">
               <div>
-                <span className="font-mono-num text-xs font-bold text-[#00D2FF]">
-                  {selectedJob.job_number} • {selectedJob.vehicle?.reg_number}
+                <span className="font-mono-num text-xs font-bold text-[var(--signal)]">
+                  {selectedJob.job_number} / {selectedJob.vehicle?.reg_number}
                 </span>
-                <h2 className="font-display text-xl font-bold">
+                <h2 className="text-xl font-bold">
                   {selectedJob.vehicle?.make} {selectedJob.vehicle?.model} —{" "}
                   {selectedJob.customer?.full_name}
                 </h2>
@@ -594,7 +561,7 @@ export default function AdminPortalPage() {
               <button
                 type="button"
                 onClick={() => setSelectedJob(null)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10"
+                className="rounded-md p-1.5 text-[var(--muted)] hover:bg-[var(--paper)]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -602,7 +569,9 @@ export default function AdminPortalPage() {
 
             <div className="mt-4 grid gap-4 sm:grid-cols-3">
               <div>
-                <label className="text-[11px] text-slate-400">Stage</label>
+                <label className="text-xs font-medium text-[var(--muted)]">
+                  Stage
+                </label>
                 <select
                   value={selectedJob.stage}
                   onChange={(e) =>
@@ -610,7 +579,7 @@ export default function AdminPortalPage() {
                       stage: e.target.value as JobStage,
                     })
                   }
-                  className="mt-1 w-full rounded-xl border border-white/15 bg-[#090B0E] px-3 py-2 text-xs text-white"
+                  className="mt-1 w-full rounded-md border border-[var(--rule)] bg-[var(--paper)] px-3 py-2 text-xs"
                 >
                   {JOB_STAGES.map((st) => (
                     <option key={st} value={st}>
@@ -620,7 +589,9 @@ export default function AdminPortalPage() {
                 </select>
               </div>
               <div>
-                <label className="text-[11px] text-slate-400">Technician</label>
+                <label className="text-xs font-medium text-[var(--muted)]">
+                  Assigned technician
+                </label>
                 <input
                   type="text"
                   defaultValue={selectedJob.assigned_technician ?? ""}
@@ -629,17 +600,17 @@ export default function AdminPortalPage() {
                       assigned_technician: e.target.value,
                     })
                   }
-                  className="mt-1 w-full rounded-xl border border-white/15 bg-[#090B0E] px-3 py-2 text-xs text-white"
+                  className="mt-1 w-full rounded-md border border-[var(--rule)] bg-[var(--paper)] px-3 py-2 text-xs"
                 />
               </div>
               <div>
-                <label className="text-[11px] text-slate-400">
-                  Customer Approval Link
+                <label className="text-xs font-medium text-[var(--muted)]">
+                  Customer approval link
                 </label>
                 <Link
                   href={`/track/${selectedJob.job_number}`}
                   target="_blank"
-                  className="mt-1 flex items-center justify-center gap-1.5 rounded-xl border border-[#00D2FF]/40 bg-[#00D2FF]/10 px-3 py-2 text-xs font-semibold text-[#00D2FF]"
+                  className="mt-1 flex items-center justify-center gap-1.5 rounded-md border border-[var(--rule)] bg-[var(--paper)] px-3 py-2 text-xs font-semibold hover:border-[var(--ink)]"
                 >
                   <span>Open /track/{selectedJob.job_number}</span>
                   <ExternalLink className="h-3.5 w-3.5" />
@@ -647,21 +618,18 @@ export default function AdminPortalPage() {
               </div>
             </div>
 
-            {/* Add Inspection Finding */}
             <form
               onSubmit={handleAddCheckItem}
-              className="mt-5 rounded-xl border border-white/10 bg-[#090B0E] p-4"
+              className="mt-5 rounded-md border border-[var(--rule)] bg-[var(--paper)] p-4"
             >
-              <div className="text-xs font-bold text-[#00D2FF]">
-                Add Inspection Finding
-              </div>
+              <div className="text-xs font-semibold">Add inspection finding</div>
               <div className="mt-2 grid gap-2 sm:grid-cols-4">
                 <input
                   type="text"
-                  placeholder="Component (e.g. Air Filter)"
+                  placeholder="Component (e.g. Air filter)"
                   value={newCheckLabel}
                   onChange={(e) => setNewCheckLabel(e.target.value)}
-                  className="rounded-lg border border-white/15 bg-[#11151C] px-2.5 py-1.5 text-xs"
+                  className="rounded border border-[var(--rule)] bg-[var(--panel)] px-2.5 py-1.5 text-xs"
                 />
                 <select
                   value={newCheckStatus}
@@ -670,33 +638,32 @@ export default function AdminPortalPage() {
                       e.target.value as "green" | "amber" | "red"
                     )
                   }
-                  className="rounded-lg border border-white/15 bg-[#11151C] px-2.5 py-1.5 text-xs"
+                  className="rounded border border-[var(--rule)] bg-[var(--panel)] px-2.5 py-1.5 text-xs"
                 >
-                  <option value="green">Green (Healthy)</option>
-                  <option value="amber">Amber (Monitor)</option>
-                  <option value="red">Red (Replace)</option>
+                  <option value="green">Healthy</option>
+                  <option value="amber">Monitor soon</option>
+                  <option value="red">Needs replacement</option>
                 </select>
                 <input
                   type="text"
-                  placeholder="Note"
+                  placeholder="Observation note"
                   value={newCheckNote}
                   onChange={(e) => setNewCheckNote(e.target.value)}
-                  className="rounded-lg border border-white/15 bg-[#11151C] px-2.5 py-1.5 text-xs"
+                  className="rounded border border-[var(--rule)] bg-[var(--panel)] px-2.5 py-1.5 text-xs"
                 />
                 <button
                   type="submit"
-                  className="inline-flex items-center justify-center gap-1 rounded-lg bg-[#00D2FF] px-3 py-1.5 text-xs font-bold text-[#090B0E]"
+                  className="inline-flex items-center justify-center gap-1 rounded bg-[var(--ink)] px-3 py-1.5 text-xs font-semibold text-[var(--paper)]"
                 >
-                  <Plus className="h-3.5 w-3.5" /> Add
+                  <Plus className="h-3.5 w-3.5" /> Add finding
                 </button>
               </div>
             </form>
 
-            {/* Line Items & Add Part/Labor */}
-            <div className="mt-5 rounded-xl border border-white/10 bg-[#090B0E] p-4">
+            <div className="mt-5 rounded-md border border-[var(--rule)] bg-[var(--paper)] p-4">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[#00D2FF]">
-                  Estimate &amp; Billing Line Items (18% GST)
+                <span className="text-xs font-semibold">
+                  Estimate line items (18% GST)
                 </span>
                 <span className="font-mono-num text-sm font-bold">
                   Total: ₹{selectedJob.total_amount.toLocaleString("en-IN")}
@@ -707,25 +674,17 @@ export default function AdminPortalPage() {
                 {selectedJob.line_items.map((item) => (
                   <div
                     key={item.id}
-                    className="flex items-center justify-between rounded-lg border border-white/10 bg-[#11151C] px-3 py-2 text-xs"
+                    className="flex items-center justify-between rounded border border-[var(--rule)] bg-[var(--panel)] px-3 py-2 text-xs"
                   >
                     <span>
                       {item.title}{" "}
-                      <span className="text-slate-400">({item.type})</span>
+                      <span className="text-[var(--muted)]">({item.type})</span>
                     </span>
                     <div className="flex items-center gap-3">
                       <span className="font-mono-num">
                         ₹{item.unit_price.toLocaleString("en-IN")}
                       </span>
-                      <span
-                        className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
-                          item.approved === true
-                            ? "bg-emerald-500/20 text-emerald-300"
-                            : item.approved === false
-                            ? "bg-rose-500/20 text-rose-300"
-                            : "bg-amber-500/20 text-amber-300"
-                        }`}
-                      >
+                      <span className="font-semibold text-[var(--muted)]">
                         {item.approved === true
                           ? "Approved"
                           : item.approved === false
@@ -743,17 +702,17 @@ export default function AdminPortalPage() {
               >
                 <input
                   type="text"
-                  placeholder="Part or Labor description"
+                  placeholder="Part or labor description"
                   value={newItemTitle}
                   onChange={(e) => setNewItemTitle(e.target.value)}
-                  className="rounded-lg border border-white/15 bg-[#11151C] px-2.5 py-1.5 text-xs sm:col-span-2"
+                  className="rounded border border-[var(--rule)] bg-[var(--panel)] px-2.5 py-1.5 text-xs sm:col-span-2"
                 />
                 <input
                   type="number"
                   placeholder="Price (₹)"
                   value={newItemPrice}
                   onChange={(e) => setNewItemPrice(e.target.value)}
-                  className="font-mono-num rounded-lg border border-white/15 bg-[#11151C] px-2.5 py-1.5 text-xs"
+                  className="font-mono-num rounded border border-[var(--rule)] bg-[var(--panel)] px-2.5 py-1.5 text-xs"
                 />
                 <div className="flex gap-1.5">
                   <select
@@ -761,14 +720,14 @@ export default function AdminPortalPage() {
                     onChange={(e) =>
                       setNewItemType(e.target.value as "part" | "labor")
                     }
-                    className="rounded-lg border border-white/15 bg-[#11151C] px-2 py-1.5 text-xs"
+                    className="rounded border border-[var(--rule)] bg-[var(--panel)] px-2 py-1.5 text-xs"
                   >
                     <option value="part">Part</option>
                     <option value="labor">Labor</option>
                   </select>
                   <button
                     type="submit"
-                    className="flex-1 rounded-lg bg-[#00D2FF] px-3 py-1.5 text-xs font-bold text-[#090B0E]"
+                    className="flex-1 rounded bg-[var(--signal)] px-3 py-1.5 text-xs font-semibold text-white"
                   >
                     Add
                   </button>
@@ -776,20 +735,16 @@ export default function AdminPortalPage() {
               </form>
             </div>
 
-            {/* Payment & Delivery Settlement */}
             {role !== "technician" && (
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
-                <div className="flex items-center gap-2 text-xs">
-                  <BarChart3 className="h-4 w-4 text-emerald-400" />
-                  <span>
-                    Payment:{" "}
-                    <strong className="uppercase text-emerald-300">
-                      {selectedJob.payment_status}
-                    </strong>
-                    {selectedJob.payment_mode
-                      ? ` (${selectedJob.payment_mode})`
-                      : ""}
-                  </span>
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--rule)] pt-4">
+                <div className="text-xs">
+                  Payment status:{" "}
+                  <strong className="uppercase">
+                    {selectedJob.payment_status}
+                  </strong>
+                  {selectedJob.payment_mode
+                    ? ` (${selectedJob.payment_mode})`
+                    : ""}
                 </div>
                 <div className="flex gap-2">
                   {(["UPI", "Card", "Cash"] as const).map((mode) => (
@@ -803,10 +758,10 @@ export default function AdminPortalPage() {
                           stage: "Ready for Delivery / Invoiced",
                         })
                       }
-                      className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25"
+                      className="inline-flex items-center gap-1 rounded border border-[var(--rule)] bg-[var(--paper)] px-3 py-1.5 text-xs font-semibold hover:border-emerald-600 hover:text-emerald-700"
                     >
                       <CheckCircle2 className="h-3.5 w-3.5" />
-                      Mark Paid ({mode})
+                      Mark paid ({mode})
                     </button>
                   ))}
                 </div>
@@ -818,15 +773,14 @@ export default function AdminPortalPage() {
 
       {/* VEHICLE SERVICE PASSPORT MODAL */}
       {selectedPassportVehicle && crmData && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
-          <div className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-white/15 bg-[#11151C] p-6 text-white">
-            <div className="flex items-start justify-between border-b border-white/10 pb-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
+          <div className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-lg border border-[var(--rule)] bg-[var(--panel)] p-6 text-[var(--ink)]">
+            <div className="flex items-start justify-between border-b border-[var(--rule)] pb-4">
               <div>
-                <span className="font-mono-num text-xs font-bold text-[#00D2FF]">
-                  Vehicle Service Passport •{" "}
+                <span className="font-mono-num text-xs font-bold text-[var(--signal)]">
                   {selectedPassportVehicle.reg_number}
                 </span>
-                <h2 className="font-display text-xl font-bold">
+                <h2 className="text-xl font-bold">
                   {selectedPassportVehicle.year} {selectedPassportVehicle.make}{" "}
                   {selectedPassportVehicle.model}
                 </h2>
@@ -834,7 +788,7 @@ export default function AdminPortalPage() {
               <button
                 type="button"
                 onClick={() => setSelectedPassportVehicle(null)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10"
+                className="rounded-md p-1.5 text-[var(--muted)] hover:bg-[var(--paper)]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -846,22 +800,19 @@ export default function AdminPortalPage() {
                 .map((j) => (
                   <div
                     key={j.id}
-                    className="rounded-xl border border-white/10 bg-[#090B0E] p-4"
+                    className="rounded-md border border-[var(--rule)] bg-[var(--paper)] p-4"
                   >
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-mono-num font-bold text-[#00D2FF]">
-                        {j.job_number} • {j.stage}
+                      <span className="font-mono-num font-bold text-[var(--signal)]">
+                        {j.job_number} — {j.stage}
                       </span>
-                      <span className="font-mono-num font-bold text-emerald-400">
+                      <span className="font-mono-num font-bold">
                         ₹{j.total_amount.toLocaleString("en-IN")}
                       </span>
                     </div>
-                    <p className="mt-1 text-xs text-slate-300">
-                      {j.customer_complaints}
-                    </p>
-                    <div className="font-mono-num mt-2 text-[11px] text-slate-400">
-                      Odometer: {j.odometer_in.toLocaleString("en-IN")} km •
-                      Items: {j.line_items.map((l) => l.title).join(", ")}
+                    <p className="mt-1 text-xs">{j.customer_complaints}</p>
+                    <div className="font-mono-num mt-2 text-[11px] text-[var(--muted)]">
+                      Odometer: {j.odometer_in.toLocaleString("en-IN")} km
                     </div>
                   </div>
                 ))}
@@ -872,4 +823,3 @@ export default function AdminPortalPage() {
     </div>
   );
 }
-

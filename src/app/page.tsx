@@ -10,7 +10,7 @@ import BookingDrawer from "@/components/landing/BookingDrawer";
 import type { FuelType, VehicleSegment } from "@/data/workshop";
 
 export default function HomePage() {
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [theme, setTheme] = useState<"dark" | "light">("light");
   const [vehicleSegment, setVehicleSegment] =
     useState<VehicleSegment>("Sedan");
   const [fuelType, setFuelType] = useState<FuelType>("Petrol");
@@ -45,7 +45,7 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 transition-colors dark:bg-[#090B0E] dark:text-white">
+    <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)]">
       <NavbarAndTicker
         selectedCount={selectedPackages.length}
         theme={theme}
