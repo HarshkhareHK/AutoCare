@@ -1,5 +1,12 @@
 {
   "skills": {
+    "alpha-cutout": {
+      "commit": "abb53d2322de84e18c644c4fb43bbddd2cb6ca7e",
+      "computedHash": "1aff37e67ecc43108b0f5ae7d0999731af0440394d768facacfa44ace1f0fd71",
+      "skillPath": "skills/alpha-cutout/SKILL.md",
+      "source": "Moh4696/open-3d-skills",
+      "sourceType": "github"
+    },
     "assistant-ui": {
       "commit": "5823f991af77df7b89d4540d1e35ce36775b5aba",
       "computedHash": "1834cc97a62bad2242d981a86f2a2590bf60eb02a5a8100a071bf438590607eb",
@@ -28,6 +35,13 @@
       "source": "coreyhaines31/marketingskills",
       "sourceType": "github"
     },
+    "cursor-rig": {
+      "commit": "abb53d2322de84e18c644c4fb43bbddd2cb6ca7e",
+      "computedHash": "e01ddbed9359b6f9a2171b0e1e6c7bf3918af166b54ba0b09a3e77fc2c82de07",
+      "skillPath": "skills/cursor-rig/SKILL.md",
+      "source": "Moh4696/open-3d-skills",
+      "sourceType": "github"
+    },
     "design-taste-frontend": {
       "commit": "952435f63acece7d2fcb4b4d3c1786c1c43603e0",
       "computedHash": "b10eab0a9684cd09cf34c31ef04a3bf530a5f4404422f9c520d42372d670c7fc",
@@ -40,6 +54,20 @@
       "computedHash": "79b4f6c0c61ebb00be61a485c9c3ac49e08facde92547817b9e2e55e7d36e690",
       "skillPath": "assistant-ui/skills/elements/SKILL.md",
       "source": "assistant-ui/skills",
+      "sourceType": "github"
+    },
+    "exploded-view": {
+      "commit": "abb53d2322de84e18c644c4fb43bbddd2cb6ca7e",
+      "computedHash": "d38867e16185466d3d77ce5afc310558cc196766cbaa2ffd8dd5e9c0d5894f85",
+      "skillPath": "skills/exploded-view/SKILL.md",
+      "source": "Moh4696/open-3d-skills",
+      "sourceType": "github"
+    },
+    "frame-capture": {
+      "commit": "abb53d2322de84e18c644c4fb43bbddd2cb6ca7e",
+      "computedHash": "0fe8cd9574c752366342b60288b3d86a0842e8a55fd2050ca2e68ec67a752c1c",
+      "skillPath": "skills/frame-capture/SKILL.md",
+      "source": "Moh4696/open-3d-skills",
       "sourceType": "github"
     },
     "frontend-design": {
@@ -70,6 +98,13 @@
       "source": "assistant-ui/skills",
       "sourceType": "github"
     },
+    "motion-assets": {
+      "commit": "abb53d2322de84e18c644c4fb43bbddd2cb6ca7e",
+      "computedHash": "44fae00b504782e5989b08cbdce1d8657880096d7adb54f3b791d43d68c666f1",
+      "skillPath": "skills/motion-assets/SKILL.md",
+      "source": "Moh4696/open-3d-skills",
+      "sourceType": "github"
+    },
     "observability": {
       "commit": "5823f991af77df7b89d4540d1e35ce36775b5aba",
       "computedHash": "9ec662a827fcd8391d727a1679a41e8f5e2e4278212930e26b41172420155423",
@@ -98,6 +133,13 @@
       "source": "assistant-ui/skills",
       "sourceType": "github"
     },
+    "render-reel": {
+      "commit": "abb53d2322de84e18c644c4fb43bbddd2cb6ca7e",
+      "computedHash": "a78ef4d9e5b4204f6ebb271bf3f46cf7bc86df5b8f5af61dccbf8042708ab904",
+      "skillPath": "skills/render-reel/SKILL.md",
+      "source": "Moh4696/open-3d-skills",
+      "sourceType": "github"
+    },
     "runtime": {
       "commit": "5823f991af77df7b89d4540d1e35ce36775b5aba",
       "computedHash": "c0ccfc2fa375dd9956327d2e77f7226c93f8d1234414c99d67267bc6c79faf73",
@@ -105,11 +147,25 @@
       "source": "assistant-ui/skills",
       "sourceType": "github"
     },
+    "scroll-film": {
+      "commit": "abb53d2322de84e18c644c4fb43bbddd2cb6ca7e",
+      "computedHash": "74cea33c2ebb74a8b2f5a175bb732e3ca9fbff2cff500bf309a39f11f3c7a0d1",
+      "skillPath": "skills/scroll-film/SKILL.md",
+      "source": "Moh4696/open-3d-skills",
+      "sourceType": "github"
+    },
     "setup": {
       "commit": "5823f991af77df7b89d4540d1e35ce36775b5aba",
       "computedHash": "65a05a894d74d2d2cd0ddb35b7f99fd42ae0be8a5ddb7361e6235ae6ba6da8ba",
       "skillPath": "assistant-ui/skills/setup/SKILL.md",
       "source": "assistant-ui/skills",
+      "sourceType": "github"
+    },
+    "site-check": {
+      "commit": "abb53d2322de84e18c644c4fb43bbddd2cb6ca7e",
+      "computedHash": "022dbba61a3d482f6d8fd4d63f56249d66eeabf55139ff871c6f243294406045",
+      "skillPath": "skills/site-check/SKILL.md",
+      "source": "Moh4696/open-3d-skills",
       "sourceType": "github"
     },
     "streaming": {
@@ -124,6 +180,13 @@
       "computedHash": "2a6e447da4f52f7ef0bdca822a5d152370126e9b8b53fe605e4545bf65cb8fea",
       "skillPath": "assistant-ui/skills/thread-list/SKILL.md",
       "source": "assistant-ui/skills",
+      "sourceType": "github"
+    },
+    "threejs-scene": {
+      "commit": "abb53d2322de84e18c644c4fb43bbddd2cb6ca7e",
+      "computedHash": "a58bb8062356c2b7e96bb1e69d4b49fa3073dcebf6859928c41190cce472b758",
+      "skillPath": "skills/threejs-scene/SKILL.md",
+      "source": "Moh4696/open-3d-skills",
       "sourceType": "github"
     },
     "tools": {

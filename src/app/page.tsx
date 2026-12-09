@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import NavbarAndTicker from "@/components/landing/NavbarAndTicker";
 import HeroSection from "@/components/landing/HeroSection";
+import Anatomy3DStage from "@/components/landing/Anatomy3DStage";
 import ServicesBentoGrid from "@/components/landing/ServicesBentoGrid";
 import WorkflowAndInspection from "@/components/landing/WorkflowAndInspection";
 import ReviewsAndLocation from "@/components/landing/ReviewsAndLocation";
@@ -44,6 +45,13 @@ export default function HomePage() {
     );
   };
 
+  const bookServiceFrom3D = (packageId: string) => {
+    setSelectedPackages((prev) =>
+      prev.includes(packageId) ? prev : [...prev, packageId]
+    );
+    setDrawerOpen(true);
+  };
+
   return (
     <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)]">
       <NavbarAndTicker
@@ -55,6 +63,8 @@ export default function HomePage() {
 
       <main>
         <HeroSection onOpenBooking={() => setDrawerOpen(true)} />
+
+        <Anatomy3DStage onBookService={bookServiceFrom3D} />
 
         <ServicesBentoGrid
           vehicleSegment={vehicleSegment}
