@@ -45,69 +45,75 @@ interface EstimatePackage {
   estimated_price: number;
 }
 
+function ServiceEstimatesCard({
+  result,
+}: {
+  result?: { segment: string; packages: EstimatePackage[] };
+}) {
+  const aui = useAui();
+  if (!result) {
+    return (
+      <div className="my-2 flex items-center gap-2 rounded-xl border border-white/10 bg-[#11151C] p-3 text-xs text-slate-300">
+        <Loader2 className="h-3.5 w-3.5 animate-spin text-[#00D2FF]" />
+        <span>Checking services catalog...</span>
+      </div>
+    );
+  }
+
+  return (
+    <div className="my-2 space-y-2">
+      <div className="font-mono-num text-[10px] uppercase tracking-wider text-[#00D2FF]">
+        Catalog Estimates • {result.segment}
+      </div>
+      {result.packages.map((pkg) => (
+        <div
+          key={pkg.id}
+          className="rounded-xl border border-white/10 bg-[#11151C] p-3 text-xs"
+        >
+          <div className="flex items-start justify-between gap-2">
+            <span className="font-semibold text-white">{pkg.name}</span>
+            <span className="font-mono-num shrink-0 font-bold text-[#00D2FF]">
+              ₹{pkg.estimated_price.toLocaleString("en-IN")}
+            </span>
+          </div>
+          <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
+            {pkg.description}
+          </p>
+          <div className="mt-2 flex items-center justify-between border-t border-white/10 pt-2">
+            <span className="font-mono-num text-[10px] text-slate-400">
+              ~{pkg.estimated_minutes} mins • Every{" "}
+              {pkg.interval_km.toLocaleString("en-IN")} km
+            </span>
+            <button
+              type="button"
+              onClick={() =>
+                aui.thread().append({
+                  role: "user",
+                  content: [
+                    {
+                      type: "text",
+                      text: `Book a service slot for ${pkg.name}`,
+                    },
+                  ],
+                })
+              }
+              className="rounded-md bg-[#00D2FF]/15 px-2.5 py-1 text-[10px] font-semibold text-[#00D2FF] hover:bg-[#00D2FF]/25"
+            >
+              Book Slot
+            </button>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 const ServiceEstimatesToolUI = makeAssistantToolUI<
   { segment: string; query: string },
   { segment: string; packages: EstimatePackage[] }
 >({
   toolName: "get_service_estimates",
-  render: ({ result }) => {
-    const aui = useAui();
-    if (!result) {
-      return (
-        <div className="my-2 flex items-center gap-2 rounded-xl border border-white/10 bg-[#11151C] p-3 text-xs text-slate-300">
-          <Loader2 className="h-3.5 w-3.5 animate-spin text-[#00D2FF]" />
-          <span>Checking services catalog...</span>
-        </div>
-      );
-    }
-
-    return (
-      <div className="my-2 space-y-2">
-        <div className="font-mono-num text-[10px] uppercase tracking-wider text-[#00D2FF]">
-          Catalog Estimates • {result.segment}
-        </div>
-        {result.packages.map((pkg) => (
-          <div
-            key={pkg.id}
-            className="rounded-xl border border-white/10 bg-[#11151C] p-3 text-xs"
-          >
-            <div className="flex items-start justify-between gap-2">
-              <span className="font-semibold text-white">{pkg.name}</span>
-              <span className="font-mono-num shrink-0 font-bold text-[#00D2FF]">
-                ₹{pkg.estimated_price.toLocaleString("en-IN")}
-              </span>
-            </div>
-            <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
-              {pkg.description}
-            </p>
-            <div className="mt-2 flex items-center justify-between border-t border-white/10 pt-2">
-              <span className="font-mono-num text-[10px] text-slate-400">
-                ~{pkg.estimated_minutes} mins • Every{" "}
-                {pkg.interval_km.toLocaleString("en-IN")} km
-              </span>
-              <button
-                type="button"
-                onClick={() =>
-                  aui.thread().append({
-                    role: "user",
-                    content: [
-                      {
-                        type: "text",
-                        text: `Book a service slot for ${pkg.name}`,
-                      },
-                    ],
-                  })
-                }
-                className="rounded-md bg-[#00D2FF]/15 px-2.5 py-1 text-[10px] font-semibold text-[#00D2FF] hover:bg-[#00D2FF]/25"
-              >
-                Book Slot
-              </button>
-            </div>
-          </div>
-        ))}
-      </div>
-    );
-  },
+  render: ({ result }) => <ServiceEstimatesCard result={result} />,
 });
 
 interface SlotItem {
@@ -117,217 +123,223 @@ interface SlotItem {
   isFull: boolean;
 }
 
+function AvailableSlotsCard({
+  result,
+}: {
+  result?: { slot_date: string; slots: SlotItem[] };
+}) {
+  const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [reg, setReg] = useState("");
+  const [makeModel, setMakeModel] = useState("");
+  const [fuel, setFuel] = useState<"Petrol" | "Diesel" | "EV">("Petrol");
+  const [pickupType, setPickupType] = useState<"pickup" | "dropoff">(
+    "pickup"
+  );
+  const [submitting, setSubmitting] = useState(false);
+  const [bookedResult, setBookedResult] = useState<{
+    booking_code: string;
+    job_number: string;
+    bay_number: number;
+    slot_date: string;
+    slot_time: string;
+    total_amount: number;
+  } | null>(null);
+
+  if (!result) {
+    return (
+      <div className="my-2 flex items-center gap-2 rounded-xl border border-white/10 bg-[#11151C] p-3 text-xs text-slate-300">
+        <Loader2 className="h-3.5 w-3.5 animate-spin text-[#00D2FF]" />
+        <span>Checking live bay availability...</span>
+      </div>
+    );
+  }
+
+  if (bookedResult) {
+    return (
+      <div className="my-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-xs text-white">
+        <div className="flex items-center gap-2 font-bold text-emerald-300">
+          <CheckCircle2 className="h-4 w-4" />
+          <span>Booking Confirmed • {bookedResult.booking_code}</span>
+        </div>
+        <div className="font-mono-num mt-2 space-y-1 text-[11px] text-slate-300">
+          <div>
+            Job Card: <strong className="text-white">{bookedResult.job_number}</strong> • Bay{" "}
+            {bookedResult.bay_number}
+          </div>
+          <div>
+            {bookedResult.slot_date} at {bookedResult.slot_time}
+          </div>
+          <div>
+            Estimate: ₹{bookedResult.total_amount.toLocaleString("en-IN")}
+          </div>
+        </div>
+        <Link
+          href={`/track/${bookedResult.job_number}`}
+          className="mt-2.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[#00D2FF] hover:underline"
+        >
+          <span>Track Live Job Card</span>
+          <ExternalLink className="h-3 w-3" />
+        </Link>
+      </div>
+    );
+  }
+
+  const handleConfirmBooking = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedSlot) return;
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/bookings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          full_name: name,
+          phone,
+          reg_number: reg,
+          make: makeModel.split(" ")[0] || "Vehicle",
+          model: makeModel || "Car",
+          fuel_type: fuel,
+          segment: "Sedan",
+          slot_date: result.slot_date,
+          slot_time: selectedSlot,
+          pickup_type: pickupType,
+          selected_services: ["periodic-maintenance"],
+          complaints: "Booked via AI Service Advisor",
+          source: "chatbot",
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.booking && data.jobCard) {
+        setBookedResult({
+          booking_code: data.booking.booking_code,
+          job_number: data.jobCard.job_number,
+          bay_number: data.booking.bay_number,
+          slot_date: data.booking.slot_date,
+          slot_time: data.booking.slot_time,
+          total_amount: data.jobCard.total_amount,
+        });
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="my-2 rounded-xl border border-white/10 bg-[#11151C] p-3 text-xs">
+      <div className="font-mono-num mb-2 flex items-center justify-between text-[10px] uppercase tracking-wider text-[#00D2FF]">
+        <span>Open Bays • {result.slot_date}</span>
+        <CalendarClock className="h-3.5 w-3.5" />
+      </div>
+
+      <div className="grid grid-cols-2 gap-1.5">
+        {result.slots.map((s) => (
+          <button
+            key={s.time}
+            type="button"
+            disabled={s.isFull}
+            onClick={() => setSelectedSlot(s.time)}
+            className={`rounded-lg border px-2.5 py-1.5 text-left transition ${
+              s.isFull
+                ? "cursor-not-allowed border-white/5 opacity-40"
+                : selectedSlot === s.time
+                ? "border-[#00D2FF] bg-[#00D2FF]/15 text-[#00D2FF]"
+                : "border-white/10 bg-[#090B0E] text-slate-200 hover:border-white/30"
+            }`}
+          >
+            <div className="font-mono-num font-semibold">{s.time}</div>
+            <div className="text-[10px] text-slate-400">
+              {s.isFull ? "Full" : `${s.availableCount}/${s.totalBays} open`}
+            </div>
+          </button>
+        ))}
+      </div>
+
+      {selectedSlot && (
+        <form
+          onSubmit={handleConfirmBooking}
+          className="mt-3 space-y-2 border-t border-white/10 pt-3"
+        >
+          <div className="text-[11px] font-semibold text-white">
+            Confirm Details for {selectedSlot}
+          </div>
+          <input
+            type="text"
+            required
+            placeholder="Your Name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className="w-full rounded-lg border border-white/15 bg-[#090B0E] px-2.5 py-1.5 text-xs text-white"
+          />
+          <input
+            type="tel"
+            required
+            placeholder="Phone (+91...)"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            className="font-mono-num w-full rounded-lg border border-white/15 bg-[#090B0E] px-2.5 py-1.5 text-xs text-white"
+          />
+          <div className="grid grid-cols-2 gap-1.5">
+            <input
+              type="text"
+              required
+              placeholder="Reg (KA03...)"
+              value={reg}
+              onChange={(e) => setReg(e.target.value.toUpperCase())}
+              className="font-mono-num rounded-lg border border-white/15 bg-[#090B0E] px-2.5 py-1.5 text-xs text-white"
+            />
+            <input
+              type="text"
+              required
+              placeholder="Make & Model"
+              value={makeModel}
+              onChange={(e) => setMakeModel(e.target.value)}
+              className="rounded-lg border border-white/15 bg-[#090B0E] px-2.5 py-1.5 text-xs text-white"
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-1.5">
+            <select
+              value={fuel}
+              onChange={(e) =>
+                setFuel(e.target.value as "Petrol" | "Diesel" | "EV")
+              }
+              className="rounded-lg border border-white/15 bg-[#090B0E] px-2 py-1.5 text-xs text-white"
+            >
+              <option value="Petrol">Petrol</option>
+              <option value="Diesel">Diesel</option>
+              <option value="EV">EV</option>
+            </select>
+            <select
+              value={pickupType}
+              onChange={(e) =>
+                setPickupType(e.target.value as "pickup" | "dropoff")
+              }
+              className="rounded-lg border border-white/15 bg-[#090B0E] px-2 py-1.5 text-xs text-white"
+            >
+              <option value="pickup">Doorstep Pickup</option>
+              <option value="dropoff">Bay Drop-Off</option>
+            </select>
+          </div>
+          <button
+            type="submit"
+            disabled={submitting}
+            className="w-full rounded-lg bg-[#00D2FF] py-2 text-xs font-bold text-[#090B0E] hover:bg-[#33DCFF] disabled:opacity-50"
+          >
+            {submitting ? "Reserving Bay..." : "Confirm Booking"}
+          </button>
+        </form>
+      )}
+    </div>
+  );
+}
+
 const AvailableSlotsToolUI = makeAssistantToolUI<
   { slot_date: string },
   { slot_date: string; slots: SlotItem[] }
 >({
   toolName: "check_available_slots",
-  render: ({ result }) => {
-    const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
-    const [name, setName] = useState("");
-    const [phone, setPhone] = useState("");
-    const [reg, setReg] = useState("");
-    const [makeModel, setMakeModel] = useState("");
-    const [fuel, setFuel] = useState<"Petrol" | "Diesel" | "EV">("Petrol");
-    const [pickupType, setPickupType] = useState<"pickup" | "dropoff">(
-      "pickup"
-    );
-    const [submitting, setSubmitting] = useState(false);
-    const [bookedResult, setBookedResult] = useState<{
-      booking_code: string;
-      job_number: string;
-      bay_number: number;
-      slot_date: string;
-      slot_time: string;
-      total_amount: number;
-    } | null>(null);
-
-    if (!result) {
-      return (
-        <div className="my-2 flex items-center gap-2 rounded-xl border border-white/10 bg-[#11151C] p-3 text-xs text-slate-300">
-          <Loader2 className="h-3.5 w-3.5 animate-spin text-[#00D2FF]" />
-          <span>Checking live bay availability...</span>
-        </div>
-      );
-    }
-
-    if (bookedResult) {
-      return (
-        <div className="my-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-xs text-white">
-          <div className="flex items-center gap-2 font-bold text-emerald-300">
-            <CheckCircle2 className="h-4 w-4" />
-            <span>Booking Confirmed • {bookedResult.booking_code}</span>
-          </div>
-          <div className="font-mono-num mt-2 space-y-1 text-[11px] text-slate-300">
-            <div>
-              Job Card: <strong className="text-white">{bookedResult.job_number}</strong> • Bay{" "}
-              {bookedResult.bay_number}
-            </div>
-            <div>
-              {bookedResult.slot_date} at {bookedResult.slot_time}
-            </div>
-            <div>
-              Estimate: ₹{bookedResult.total_amount.toLocaleString("en-IN")}
-            </div>
-          </div>
-          <Link
-            href={`/track/${bookedResult.job_number}`}
-            className="mt-2.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[#00D2FF] hover:underline"
-          >
-            <span>Track Live Job Card</span>
-            <ExternalLink className="h-3 w-3" />
-          </Link>
-        </div>
-      );
-    }
-
-    const handleConfirmBooking = async (e: React.FormEvent) => {
-      e.preventDefault();
-      if (!selectedSlot) return;
-      setSubmitting(true);
-      try {
-        const res = await fetch("/api/bookings", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            full_name: name,
-            phone,
-            reg_number: reg,
-            make: makeModel.split(" ")[0] || "Vehicle",
-            model: makeModel || "Car",
-            fuel_type: fuel,
-            segment: "Sedan",
-            slot_date: result.slot_date,
-            slot_time: selectedSlot,
-            pickup_type: pickupType,
-            selected_services: ["periodic-maintenance"],
-            complaints: "Booked via AI Service Advisor",
-            source: "chatbot",
-          }),
-        });
-        const data = await res.json();
-        if (res.ok && data.booking && data.jobCard) {
-          setBookedResult({
-            booking_code: data.booking.booking_code,
-            job_number: data.jobCard.job_number,
-            bay_number: data.booking.bay_number,
-            slot_date: data.booking.slot_date,
-            slot_time: data.booking.slot_time,
-            total_amount: data.jobCard.total_amount,
-          });
-        }
-      } finally {
-        setSubmitting(false);
-      }
-    };
-
-    return (
-      <div className="my-2 rounded-xl border border-white/10 bg-[#11151C] p-3 text-xs">
-        <div className="font-mono-num mb-2 flex items-center justify-between text-[10px] uppercase tracking-wider text-[#00D2FF]">
-          <span>Open Bays • {result.slot_date}</span>
-          <CalendarClock className="h-3.5 w-3.5" />
-        </div>
-
-        <div className="grid grid-cols-2 gap-1.5">
-          {result.slots.map((s) => (
-            <button
-              key={s.time}
-              type="button"
-              disabled={s.isFull}
-              onClick={() => setSelectedSlot(s.time)}
-              className={`rounded-lg border px-2.5 py-1.5 text-left transition ${
-                s.isFull
-                  ? "cursor-not-allowed border-white/5 opacity-40"
-                  : selectedSlot === s.time
-                  ? "border-[#00D2FF] bg-[#00D2FF]/15 text-[#00D2FF]"
-                  : "border-white/10 bg-[#090B0E] text-slate-200 hover:border-white/30"
-              }`}
-            >
-              <div className="font-mono-num font-semibold">{s.time}</div>
-              <div className="text-[10px] text-slate-400">
-                {s.isFull ? "Full" : `${s.availableCount}/${s.totalBays} open`}
-              </div>
-            </button>
-          ))}
-        </div>
-
-        {selectedSlot && (
-          <form
-            onSubmit={handleConfirmBooking}
-            className="mt-3 space-y-2 border-t border-white/10 pt-3"
-          >
-            <div className="text-[11px] font-semibold text-white">
-              Confirm Details for {selectedSlot}
-            </div>
-            <input
-              type="text"
-              required
-              placeholder="Your Name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="w-full rounded-lg border border-white/15 bg-[#090B0E] px-2.5 py-1.5 text-xs text-white"
-            />
-            <input
-              type="tel"
-              required
-              placeholder="Phone (+91...)"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              className="font-mono-num w-full rounded-lg border border-white/15 bg-[#090B0E] px-2.5 py-1.5 text-xs text-white"
-            />
-            <div className="grid grid-cols-2 gap-1.5">
-              <input
-                type="text"
-                required
-                placeholder="Reg (KA03...)"
-                value={reg}
-                onChange={(e) => setReg(e.target.value.toUpperCase())}
-                className="font-mono-num rounded-lg border border-white/15 bg-[#090B0E] px-2.5 py-1.5 text-xs text-white"
-              />
-              <input
-                type="text"
-                required
-                placeholder="Make & Model"
-                value={makeModel}
-                onChange={(e) => setMakeModel(e.target.value)}
-                className="rounded-lg border border-white/15 bg-[#090B0E] px-2.5 py-1.5 text-xs text-white"
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-1.5">
-              <select
-                value={fuel}
-                onChange={(e) =>
-                  setFuel(e.target.value as "Petrol" | "Diesel" | "EV")
-                }
-                className="rounded-lg border border-white/15 bg-[#090B0E] px-2 py-1.5 text-xs text-white"
-              >
-                <option value="Petrol">Petrol</option>
-                <option value="Diesel">Diesel</option>
-                <option value="EV">EV</option>
-              </select>
-              <select
-                value={pickupType}
-                onChange={(e) =>
-                  setPickupType(e.target.value as "pickup" | "dropoff")
-                }
-                className="rounded-lg border border-white/15 bg-[#090B0E] px-2 py-1.5 text-xs text-white"
-              >
-                <option value="pickup">Doorstep Pickup</option>
-                <option value="dropoff">Bay Drop-Off</option>
-              </select>
-            </div>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="w-full rounded-lg bg-[#00D2FF] py-2 text-xs font-bold text-[#090B0E] hover:bg-[#33DCFF] disabled:opacity-50"
-            >
-              {submitting ? "Reserving Bay..." : "Confirm Booking"}
-            </button>
-          </form>
-        )}
-      </div>
-    );
-  },
+  render: ({ result }) => <AvailableSlotsCard result={result} />,
 });
 
 const BookingConfirmationToolUI = makeAssistantToolUI<

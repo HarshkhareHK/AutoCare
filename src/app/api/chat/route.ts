@@ -9,7 +9,6 @@ import {
 import {
   OPERATING_SLOTS,
   WORKSHOP_BAYS,
-  type FuelType,
   type VehicleSegment,
 } from "@/types/database";
 
