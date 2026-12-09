@@ -1016,3 +1016,172 @@ export async function saveChatSession(
   return created;
 }
 
+export async function getAccountPortalData(params: {
+  email?: string | null;
+  phone?: string | null;
+  fullName?: string | null;
+}) {
+  const emailLower = params.email?.trim().toLowerCase() || "";
+  const phoneClean = params.phone?.trim() || "";
+  const sb = await trySupabaseAdmin();
+
+  if (sb) {
+    let customer: Customer | null = null;
+    if (emailLower) {
+      const { data } = await sb
+        .from("customers")
+        .select("*")
+        .ilike("email", emailLower)
+        .maybeSingle();
+      if (data) customer = data as Customer;
+    }
+    if (!customer && phoneClean) {
+      const { data } = await sb
+        .from("customers")
+        .select("*")
+        .eq("phone", phoneClean)
+        .maybeSingle();
+      if (data) customer = data as Customer;
+    }
+
+    if (customer) {
+      const [{ data: vehs }, { data: bks }, { data: jobs }] = await Promise.all([
+        sb.from("vehicles").select("*").eq("customer_id", customer.id),
+        sb
+          .from("bookings")
+          .select("*")
+          .eq("customer_id", customer.id)
+          .order("created_at", { ascending: false }),
+        sb
+          .from("job_cards")
+          .select("*, customer:customers(*), vehicle:vehicles(*)")
+          .eq("customer_id", customer.id)
+          .order("created_at", { ascending: false }),
+      ]);
+
+      return {
+        customer,
+        vehicles: (vehs ?? []) as Vehicle[],
+        bookings: (bks ?? []) as Booking[],
+        jobCards: (jobs ?? []) as JobCard[],
+      };
+    }
+  }
+
+  const store = getMemoryStore();
+  let customer = store.customers.find(
+    (c) =>
+      (emailLower && c.email?.toLowerCase() === emailLower) ||
+      (phoneClean && c.phone === phoneClean)
+  );
+
+  if (!customer) {
+    customer = {
+      id: `cust-${Date.now()}`,
+      full_name: params.fullName || "AUTOCare Member",
+      phone: phoneClean || "Not set",
+      email: params.email ?? null,
+      address: "Bengaluru",
+      notes: null,
+      created_at: new Date().toISOString(),
+    };
+    store.customers.unshift(customer);
+  }
+
+  const vehicles = store.vehicles.filter((v) => v.customer_id === customer!.id);
+  const bookings = store.bookings.filter((b) => b.customer_id === customer!.id);
+  const jobCards = store.jobCards
+    .filter((j) => j.customer_id === customer!.id)
+    .map((j) => ({
+      ...j,
+      customer,
+      vehicle: vehicles.find((v) => v.id === j.vehicle_id),
+    }));
+
+  return { customer, vehicles, bookings, jobCards };
+}
+
+export async function updateCustomerProfile(
+  customerId: string,
+  updates: { full_name?: string; phone?: string; address?: string }
+): Promise<Customer | null> {
+  const sb = await trySupabaseAdmin();
+  if (sb) {
+    const { data, error } = await sb
+      .from("customers")
+      .update(updates)
+      .eq("id", customerId)
+      .select()
+      .maybeSingle();
+    if (!error && data) return data as Customer;
+  }
+
+  const store = getMemoryStore();
+  const idx = store.customers.findIndex((c) => c.id === customerId);
+  if (idx === -1) return null;
+  store.customers[idx] = { ...store.customers[idx], ...updates };
+  return store.customers[idx];
+}
+
+export async function addCustomerVehicle(payload: {
+  customer_id: string;
+  reg_number: string;
+  make: string;
+  model: string;
+  year: number;
+  fuel_type: FuelType;
+  segment: VehicleSegment;
+  last_odometer: number;
+}): Promise<Vehicle> {
+  const regUpper = payload.reg_number.trim().toUpperCase();
+  const nextDue = new Date(Date.now() + 180 * 86400000)
+    .toISOString()
+    .split("T")[0];
+
+  const sb = await trySupabaseAdmin();
+  if (sb) {
+    const { data, error } = await sb
+      .from("vehicles")
+      .insert({
+        ...payload,
+        reg_number: regUpper,
+        next_service_due_date: nextDue,
+      })
+      .select()
+      .single();
+    if (!error && data) return data as Vehicle;
+  }
+
+  const store = getMemoryStore();
+  const vehicle: Vehicle = {
+    id: `veh-${Date.now()}`,
+    ...payload,
+    reg_number: regUpper,
+    next_service_due_date: nextDue,
+  };
+  store.vehicles.unshift(vehicle);
+  return vehicle;
+}
+
+export async function updateBookingRecord(
+  bookingId: string,
+  updates: Partial<Booking>
+): Promise<Booking | null> {
+  const sb = await trySupabaseAdmin();
+  if (sb) {
+    const { data, error } = await sb
+      .from("bookings")
+      .update(updates)
+      .eq("id", bookingId)
+      .select()
+      .maybeSingle();
+    if (!error && data) return data as Booking;
+  }
+
+  const store = getMemoryStore();
+  const idx = store.bookings.findIndex((b) => b.id === bookingId);
+  if (idx === -1) return null;
+  store.bookings[idx] = { ...store.bookings[idx], ...updates };
+  return store.bookings[idx];
+}
+

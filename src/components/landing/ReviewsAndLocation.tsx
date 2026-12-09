@@ -145,9 +145,32 @@ export default function ReviewsAndLocation({
             <strong className="text-[var(--ink)]">AUTOCare</strong> —
             Single-vendor car service and diagnostics workshop.
           </span>
-          <span className="font-mono-num">
-            © {new Date().getFullYear()} AUTOCare
-          </span>
+          <div className="flex flex-wrap items-center gap-4">
+            <span>
+              &ldquo;
+              <a
+                href="https://skfb.ly/oLwH7"
+                target="_blank"
+                rel="noreferrer"
+                className="underline hover:text-[var(--ink)]"
+              >
+                Ford Focus Sedan
+              </a>
+              &rdquo; by BHP3D is licensed under{" "}
+              <a
+                href="http://creativecommons.org/licenses/by/4.0/"
+                target="_blank"
+                rel="noreferrer"
+                className="underline hover:text-[var(--ink)]"
+              >
+                Creative Commons Attribution
+              </a>
+              .
+            </span>
+            <span className="font-mono-num">
+              © {new Date().getFullYear()} AUTOCare
+            </span>
+          </div>
         </div>
       </footer>
     </>
